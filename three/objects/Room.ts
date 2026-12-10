@@ -27,6 +27,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { box, glowCard, group, mesh, rbox, type Materials } from "../core/kit";
 import { mulberry32 } from "../core/math";
 import { createScaledCanvas, leafTexture, rugTexture, textureQuality, toTexture, windowSkyTexture } from "../core/textures";
+import { Door } from "../house/Door";
+import { STUDIO_DOOR } from "../house/layout";
 
 /**
  * The closed room: floor, four walls and a ceiling, a window, wall decor, a
@@ -53,6 +55,10 @@ export interface RoomParts {
   duck: Group;
   chair: Group;
   plant: Group;
+  /** The door in the east wall, into the rest of the house. */
+  door: Door;
+  /** Daylight for the house exploration: a day sky in the window, and the door casts shadows. */
+  setDaylight(on: boolean): void;
   /** Moves the clock hands; cheap enough to call every frame. */
   update(): void;
   dispose(): void;
@@ -110,34 +116,99 @@ function tintedBoxes(items: Array<{ size: [number, number, number]; pos: [number
 
 const BOOK_COLORS = ["#3d5a80", "#c45c4a", "#e6dcc8", "#2f6f62", "#c6a15b", "#5c4d7a", "#3a4e72", "#b56a52", "#2a3550"];
 
-/** A painted panel door with a cream frame, on the right wall. */
+/**
+ * A painted panel door with a cream frame, in an opening in the right wall.
+ * The leaf hangs on a hinge at its south edge and opens into the house
+ * (see three/house). Its parts are in the door's local frame: the leaf runs
+ * from the hinge along +x, and local +z points out of the studio.
+ */
 function buildDoor(mats: Materials, z: number) {
   const door = group("door");
   const x = ROOM.half;
-  const w = 0.9;
-  const h = 2.1;
+  const w = STUDIO_DOOR.w;
+  const h = STUDIO_DOOR.h;
   const paint = new MeshStandardMaterial({ color: "#2a3f69", roughness: 0.6 });
   const inset = new MeshStandardMaterial({ color: "#243860", roughness: 0.65 });
   const open = { cast: false };
   door.add(
-    box(0.04, h, w, paint, x - 0.02, h / 2, z, open),
-    // two recessed panels
-    box(0.012, 0.86, w - 0.26, inset, x - 0.045, 1.5, z, open),
-    box(0.012, 0.74, w - 0.26, inset, x - 0.045, 0.52, z, open),
     // frame
     box(0.05, h + 0.07, 0.07, mats.frame, x - 0.025, (h + 0.07) / 2, z - w / 2 - 0.035, open),
     box(0.05, h + 0.07, 0.07, mats.frame, x - 0.025, (h + 0.07) / 2, z + w / 2 + 0.035, open),
     box(0.05, 0.07, w + 0.14, mats.frame, x - 0.025, h + 0.035, z, open),
+    // linings inside the opening (the wall is 18 cm deep)
+    box(ROOM.wall, h, 0.015, mats.frame, x + ROOM.wall / 2, h / 2, z - w / 2 + 0.0075, open),
+    box(ROOM.wall, h, 0.015, mats.frame, x + ROOM.wall / 2, h / 2, z + w / 2 - 0.0075, open),
+    box(ROOM.wall, 0.015, w, mats.frame, x + ROOM.wall / 2, h - 0.0075, z, open),
   );
-  // lever handle on a round rose
-  const rose = mesh(new CylinderGeometry(0.028, 0.028, 0.012, 16), mats.metal, open);
-  rose.rotation.z = Math.PI / 2;
-  rose.position.set(x - 0.046, 1.02, z - w / 2 + 0.09);
-  const lever = rbox(0.022, 0.022, 0.12, 0.008, mats.metal, x - 0.062, 1.02, z - w / 2 + 0.14, open);
-  door.add(rose, lever);
+  const leaf = new Door({
+    name: "studio-door",
+    hinge: { x: STUDIO_DOOR.x, y: 0.004, z: z + w / 2 - 0.02 },
+    dir: { x: 0, z: -1 },
+    width: w - 0.04,
+    height: h - 0.025,
+    thickness: 0.04,
+    label: { open: "Open the door · explore the house", close: "Close the door" },
+  });
+  const lw = w - 0.04;
+  const lh = h - 0.025;
+  const leafParts = [
+    box(lw, lh, 0.04, paint, lw / 2, lh / 2, 0, open),
+    // two recessed panels on each face
+    box(lw - 0.26, 0.86, 0.012, inset, lw / 2, 1.5, -0.025, open),
+    box(lw - 0.26, 0.74, 0.012, inset, lw / 2, 0.52, -0.025, open),
+    box(lw - 0.26, 0.86, 0.012, inset, lw / 2, 1.5, 0.025, open),
+    box(lw - 0.26, 0.74, 0.012, inset, lw / 2, 0.52, 0.025, open),
+  ];
+  leaf.leaf.add(...leafParts);
+  // lever handles on round roses, both faces; they dip when the latch releases
+  const handles: Object3D[] = [];
+  for (const side of [-1, 1]) {
+    const rose = mesh(new CylinderGeometry(0.028, 0.028, 0.012, 16), mats.metal, open);
+    rose.rotation.x = Math.PI / 2;
+    rose.position.set(lw - 0.09, 1.02, side * 0.026);
+    const handle = group("handle");
+    handle.position.set(lw - 0.09, 1.02, side * 0.042);
+    handle.add(rbox(0.12, 0.022, 0.022, 0.008, mats.metal, -0.05, 0, 0, open));
+    leaf.leaf.add(rose, handle);
+    handles.push(handle);
+  }
+  leaf.opts.handles = handles;
+  door.add(leaf.pivot);
   // light switch beside the frame
   door.add(rbox(0.012, 0.11, 0.075, 0.006, mats.plasticLight, x - 0.006, 1.22, z - w / 2 - 0.22, open));
-  return { door, materials: [paint, inset] };
+  return { door, leaf, materials: [paint, inset] };
+}
+
+/** What the window shows during the day (the house exploration runs in daylight). */
+function dayWindowTexture() {
+  const { canvas, ctx } = createScaledCanvas(256, 256);
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, "#5d8fd0");
+  g.addColorStop(0.7, "#a9c8ea");
+  g.addColorStop(1, "#dce8f2");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const rand = mulberry32(13);
+  for (let i = 0; i < 7; i++) {
+    const cx = rand() * 256;
+    const cy = 40 + rand() * 110;
+    for (let k = 0; k < 6; k++) {
+      const r = 14 + rand() * 20;
+      const grad = ctx.createRadialGradient(cx + k * 12, cy - rand() * 8, 0, cx + k * 12, cy, r);
+      grad.addColorStop(0, "rgba(255,255,255,0.85)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx + k * 12 - r, cy - r, r * 2, r * 2);
+    }
+  }
+  // tree tops along the bottom
+  for (let i = 0; i < 26; i++) {
+    ctx.fillStyle = `rgb(${50 + rand() * 30}, ${88 + rand() * 40}, ${46 + rand() * 20})`;
+    ctx.beginPath();
+    ctx.arc(rand() * 256, 230 + rand() * 30, 14 + rand() * 20, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return toTexture(canvas);
 }
 
 /** A wall clock on the right wall that shows Usman's local time. */
@@ -340,7 +411,10 @@ export function createRoom(mats: Materials, opts: { photo: string; timeZone: str
     box(outer, 0.32, outer, mats.floor, 0, -0.16, 0, open),
     box(outer, H, T, mats.wall, 0, H / 2, -(half + T / 2)),
     box(T, H, 2 * half, mats.wall, -(half + T / 2), H / 2, 0),
-    box(T, H, 2 * half, mats.wall, half + T / 2, H / 2, 0, open),
+    // the east wall has the doorway into the house
+    box(T, H, STUDIO_DOOR.z - STUDIO_DOOR.w / 2 + half, mats.wall, half + T / 2, H / 2, (STUDIO_DOOR.z - STUDIO_DOOR.w / 2 - half) / 2, open),
+    box(T, H, half - STUDIO_DOOR.z - STUDIO_DOOR.w / 2, mats.wall, half + T / 2, H / 2, (STUDIO_DOOR.z + STUDIO_DOOR.w / 2 + half) / 2, open),
+    box(T, H - STUDIO_DOOR.h, STUDIO_DOOR.w, mats.wall, half + T / 2, (H + STUDIO_DOOR.h) / 2, STUDIO_DOOR.z, open),
     box(outer, H, T, mats.wall, 0, H / 2, half + T / 2, open),
     box(outer, 0.12, outer, ceilingMat, 0, H + 0.06, 0, open),
   );
@@ -362,8 +436,11 @@ export function createRoom(mats: Materials, opts: { photo: string; timeZone: str
   // ---- window --------------------------------------------------------------
   const win = group("window");
   const sky = windowSkyTexture();
+  let daySky: Texture | null = null;
   disposables.push(sky);
-  const glass = mesh(new PlaneGeometry(1.3, 1.2), new MeshBasicMaterial({ map: sky, toneMapped: false }), {
+  const glassMat = new MeshBasicMaterial({ map: sky, toneMapped: false });
+  disposables.push(glassMat);
+  const glass = mesh(new PlaneGeometry(1.3, 1.2), glassMat, {
     cast: false,
     receive: false,
   });
@@ -646,7 +723,7 @@ export function createRoom(mats: Materials, opts: { photo: string; timeZone: str
   props.push(chair);
 
   // ---- the walls behind the default view (seen when dragging around) -------------
-  const { door, materials: doorMats } = buildDoor(mats, 1.15);
+  const { door, leaf: doorLeaf, materials: doorMats } = buildDoor(mats, STUDIO_DOOR.z);
   const { clock, update: updateClock } = buildClock(mats, -0.45, opts.timeZone);
   const { shelf: bookcase, materials: bookMats } = buildBookcase(mats, 0.95);
   const { sofa, materials: sofaMats } = buildSofa(mats, -1.25);
@@ -661,6 +738,18 @@ export function createRoom(mats: Materials, opts: { photo: string; timeZone: str
     duck,
     chair,
     plant: leaves,
+    door: doorLeaf,
+    setDaylight(on) {
+      if (on && !daySky) {
+        daySky = dayWindowTexture();
+        disposables.push(daySky);
+      }
+      glassMat.map = on && daySky ? daySky : sky;
+      glassMat.needsUpdate = true;
+      doorLeaf.leaf.traverse((o) => {
+        o.castShadow = on;
+      });
+    },
     update: updateClock,
     dispose() {
       disposables.forEach((d) => d.dispose());
