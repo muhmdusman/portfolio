@@ -1,6 +1,7 @@
 import { SectionTracker } from "@/components/chrome/SectionTracker";
 import { TopBar } from "@/components/chrome/TopBar";
 import { Dock } from "@/components/dock/Dock";
+import { ExploreHud } from "@/components/explore/ExploreHud";
 import { Scene } from "@/components/scene/Scene";
 import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
@@ -24,6 +25,7 @@ export default function Home() {
         <Contact />
       </main>
       <Dock />
+      <ExploreHud />
       <SectionTracker />
     </>
   );
