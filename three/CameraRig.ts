@@ -283,6 +283,20 @@ export class CameraRig {
     return clamp(p, MIN_ELEVATION - this.baseElevation, MAX_ELEVATION - this.baseElevation);
   }
 
+  /**
+   * Forget the look-around offsets and force the next frame to re-apply the
+   * lens and view offset (after first-person exploration changed them).
+   */
+  invalidate() {
+    this.yaw = this.yawGoal = this.pitch = this.pitchGoal = 0;
+    this.yawVel = this.pitchVel = 0;
+    this.dragging = false;
+    this.recentering = false;
+    this.lastFov = 0;
+    this.lastOx = 99;
+    this.lastOy = 99;
+  }
+
   startIntro() {
     this.introT = this.reducedMotion ? 1 : 0;
   }
