@@ -2,6 +2,9 @@ import { SectionTracker } from "@/components/chrome/SectionTracker";
 import { TopBar } from "@/components/chrome/TopBar";
 import { Dock } from "@/components/dock/Dock";
 import { ExploreHud } from "@/components/explore/ExploreHud";
+import { ChapterRail } from "@/components/fx/ChapterRail";
+import { CommandPalette } from "@/components/fx/CommandPalette";
+import { Effects } from "@/components/fx/Effects";
 import { Scene } from "@/components/scene/Scene";
 import { Contact } from "@/components/sections/Contact";
 import { Experience } from "@/components/sections/Experience";
@@ -24,9 +27,13 @@ export default function Home() {
         <Experience />
         <Contact />
       </main>
+      <ChapterRail />
       <Dock />
       <ExploreHud />
+      <CommandPalette />
       <SectionTracker />
+      <Effects />
+      <div className="fx-grain" aria-hidden="true" />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { contactSection, profile, socials } from "@/content/portfolio";
+import { ChapterMark } from "../ui/ChapterMark";
 import { Icon } from "../ui/Icon";
 import { SectionHeading } from "../ui/SectionHeading";
 import { ContactForm } from "./ContactForm";
@@ -6,6 +7,7 @@ import { ContactForm } from "./ContactForm";
 export function Contact() {
   return (
     <section id="contact" data-section="contact" className="section section--contact" aria-labelledby="contact-title">
+      <ChapterMark n={5} />
       <div className="wrap">
         <div className="panel" data-ui>
           <SectionHeading id="contact-title" eyebrow={contactSection.eyebrow} title={contactSection.title} lead={contactSection.subtitle} />

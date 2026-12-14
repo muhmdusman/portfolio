@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { RollText } from "../ui/RollText";
 import { store, type ContactDraft, type ContactField, type ContactStatus } from "@/lib/store";
 
 // Web3Forms access keys are public by design (they only allow sending to the owner's inbox).
@@ -86,7 +87,7 @@ export function ContactForm({ icons }: ContactFormProps) {
   });
 
   return (
-    <form className="contact-form" onSubmit={onSubmit}>
+    <form className="contact-form" onSubmit={onSubmit} data-status={status}>
       <div className="contact-form__row">
         <div className="field">
           <label htmlFor="contact-name">Your name</label>
@@ -108,7 +109,7 @@ export function ContactForm({ icons }: ContactFormProps) {
       <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="contact-form__footer">
         <button type="submit" className="btn btn--primary" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send message"}
+          <RollText>{status === "sending" ? "Sending…" : "Send message"}</RollText>
           {icons.send}
         </button>
         <p className={`form-status form-status--${status}`} role="status" aria-live="polite">

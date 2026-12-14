@@ -30,7 +30,11 @@ export type ExploreCommand =
   | { type: "exit"; hash?: string }
   | { type: "interact" }
   | { type: "teleport"; place: PlaceId }
-  | { type: "back" };
+  | { type: "back" }
+  /** Pokes something in the studio from the page (the command palette). */
+  | { type: "hotspot"; id: StudioAction };
+
+export type StudioAction = "lamp" | "tower" | "duck" | "plant" | "mug" | "party";
 
 export type { PlaceId };
 

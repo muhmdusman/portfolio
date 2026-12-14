@@ -1,7 +1,12 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { profile, socials, stats } from "@/content/portfolio";
+import { ChapterMark } from "../ui/ChapterMark";
+import { CountUp } from "../fx/CountUp";
+import { KineticTitle } from "../fx/KineticTitle";
+import { Scramble } from "../fx/Scramble";
 import { Icon } from "../ui/Icon";
+import { RollText } from "../ui/RollText";
 import { Typewriter } from "./Typewriter";
 
 /** Stagger index for the entrance animation. */
@@ -10,6 +15,7 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
 export function Hero() {
   return (
     <section id="home" data-section="home" className="section section--hero" aria-labelledby="hero-title">
+      <ChapterMark n={1} />
       <div className="wrap">
         <div className="hero" data-ui>
           <p className="hero__hello" style={order(0)}>
@@ -27,11 +33,11 @@ export function Hero() {
               👋
             </span>
           </p>
-          <h1 id="hero-title" className="hero__title" style={order(1)}>
-            Muhammad <span className="hero__title-last accent">Usman</span>
-          </h1>
+          <div style={order(1)}>
+            <KineticTitle id="hero-title" first="Muhammad" last="Usman" />
+          </div>
           <p className="hero__role" style={order(2)}>
-            {profile.role}
+            <Scramble text={profile.role} delay={500} />
           </p>
           <p className="hero__typing" style={order(3)}>
             <span className="hero__prompt" aria-hidden="true">
@@ -45,11 +51,11 @@ export function Hero() {
           </p>
           <div className="hero__actions" style={order(5)}>
             <a href="#contact" className="btn btn--primary">
-              Let’s Connect
+              <RollText>Let’s Connect</RollText>
               <Icon name="mdi:arrow-right" />
             </a>
             <a href="#projects" className="btn btn--ghost">
-              View my work
+              <RollText>View my work</RollText>
             </a>
           </div>
           <ul className="socials" style={order(6)} aria-label="Social profiles">
@@ -65,7 +71,9 @@ export function Hero() {
             {stats.map((s) => (
               <div key={s.label} className="stats__item">
                 <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
+                <dd>
+                  <CountUp value={s.value} delay={700} />
+                </dd>
               </div>
             ))}
           </dl>
