@@ -4,6 +4,7 @@ import { personJsonLd, siteDescription, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
 import "../styles/chrome.css";
 import "../styles/sections.css";
+import "../styles/fx.css";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",

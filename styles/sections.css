@@ -709,7 +709,7 @@
   padding-bottom: calc(var(--dock-space) + 12px);
 }
 
-.section--contact > .wrap:first-child {
+.section--contact > .wrap {
   flex: 1;
   display: flex;
   align-items: center;

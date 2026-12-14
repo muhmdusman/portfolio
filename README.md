@@ -22,6 +22,29 @@ Content comes from [muhmdusman/React-js-Portfolio](https://github.com/muhmdusman
 - **A house to explore.** The studio is one room of a two-storey house. Click the studio door (or the "Explore the house" button) and the camera turns to the door, the door swings open, daylight comes in and you walk through into first-person mode. See [Exploring the house](#exploring-the-house).
 - **Easter eggs.** Click the lamp, the PC tower (it cycles RGB modes, and the keyboard backlight follows), the rubber duck, the plant, the mug or a poster. Clicking the monitor jumps to Projects.
 
+## The interaction layer
+
+On top of the 3D studio, the page itself responds to the visitor. These ideas came from [ThreeUI](https://threeui.com/)'s experimental components and were rebuilt for this site. No code was copied, and no dependencies were added.
+
+- **Kinetic name.** "Muhammad Usman" is set letter by letter. Each letter rises out of its own mask and turns upright in 3D. Letters near the cursor lift, lean away and light up. Click the name and the letters scatter and fall back into place.
+- **Decoding labels and counters.** Section eyebrows and the role line decode like a signal locking on the first time they scroll into view. The hero numbers count up.
+- **Custom cursor** (mouse and trackpad only). A dot and a trailing ring. The ring grows over links, becomes a labelled pill where an action has a name ("Open", "Move to pan"), and shows drag arrows over the room. The page's text inputs keep the normal I-beam.
+- **Magnetic controls and pointer light.** Buttons lean towards the pointer. Their labels roll on hover, and a light follows the pointer across their faces. Cards get a light that follows the pointer along their edges and a holographic sheen.
+- **Tilt cards.** Skill cards and stats turn in 3D under the pointer, and the icons float above the card.
+- **Stretchy tab indicator.** The selected skill category's pill slides to the new tab, leading edge first.
+- **Directional project rows and a flying preview.** A row's highlight pours in from the edge the pointer crossed and drains out the same way. Opening a project flies its thumbnail into the dialog. Moving across the screenshot pans it, and Esc fades the dialog out.
+- **Chapters.** Each section has a huge hollow chapter number that drifts slower than the page. A depth rail on the right fills with the scroll and links to each chapter. Section titles wipe up out of a mask, and the experience timeline draws itself with a signal at its tip.
+- **Command palette.** ⌘K / Ctrl K, "/" or the search button in the top bar. Jump to a chapter, open any project, filter skills, walk into the house, copy the e-mail, or poke the studio (lamp, RGB, the duck). There is also a cheat code, and a note for whoever opens the console.
+- **Atmosphere.** A soft torch trails the pointer over the room, under a faint film grain (desktop). A light beam circles the "Explore the house" button and runs around the focused contact field.
+
+**Performance.**
+
+- The pointer effects are a separate 5 KB chunk, loaded at idle time and only on fine pointers. Phones never download them.
+- One shared requestAnimationFrame loop (`lib/motion.ts`) drives every DOM effect and stops as soon as everything has settled, so an idle page runs no JavaScript per frame.
+- The springs are solved exactly, so they stay stable on slow frames.
+- Scroll effects use CSS scroll timelines. Everything animates transform, opacity or a few CSS variables.
+- With `prefers-reduced-motion`, text doesn't scramble or count, letters don't move, and nothing tilts or pulls.
+
 ## Exploring the house
 
 ![The rooftop](docs/screenshots/rooftop-pergola.webp)
@@ -73,11 +96,13 @@ components/
   chrome/            top bar, local time (PKT), active-section tracker
   dock/              dock markup (server) + magnification/active/bounce behaviour (client)
   explore/           HUD for the house: crosshair, hints, Places menu, touch joystick
+  fx/                kinetic title, decode text, count-up, chapter rail, command palette, effects loader
   scene/             <Scene/>: lazy-loads the Three.js world into a fixed canvas
   sections/          Hero, Skills, Projects, Experience, Contact (+ small client islands)
   ui/                Icon, SectionHeading
 content/portfolio.ts all copy and data (edit this to update the site)
-lib/                 shared store (UI <-> 3D), icons, site config, house places
+lib/                 shared store (UI <-> 3D), icons, site config, house places,
+                     motion (shared rAF ticker, springs, WAAPI timeline), fx/effects (cursor, magnetism, tilt)
 three/
   World.ts           renderer, lights, loop, adaptive quality, hotspots, disposal
   CameraRig.ts       scroll-driven camera shots, drag to look around, parallax, intro
@@ -86,7 +111,7 @@ three/
                      Door, Sky, materials and textures, rooms/ (ground, upper, rooftop, outdoors)
   explore/           first person: Nav (collisions, floors, stairs), Player, Controls, Explore
   core/              materials, procedural textures, math helpers
-styles/              chrome.css (scene, top bar, dock), sections.css
+styles/              chrome.css (scene, top bar, dock, house HUD), sections.css, fx.css (interaction layer)
 ```
 
 The UI and the 3D world never import each other. They talk through `lib/store.ts`: React writes things like the active section, the selected skill category, the hovered project and the contact draft, and the world subscribes to them.

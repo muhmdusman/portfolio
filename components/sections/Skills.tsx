@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { skillCategories, skillsSection } from "@/content/portfolio";
+import { ChapterMark } from "../ui/ChapterMark";
 import { Icon } from "../ui/Icon";
 import { SectionHeading } from "../ui/SectionHeading";
 import { SkillTabs } from "./SkillTabs";
@@ -24,6 +25,7 @@ export function Skills() {
 
   return (
     <section id="skills" data-section="skills" className="section" aria-labelledby="skills-title">
+      <ChapterMark n={2} />
       <div className="wrap">
         <div className="panel" data-ui>
           <SectionHeading

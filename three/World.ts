@@ -841,6 +841,26 @@ export class World {
       case "back":
         if (this.mode === "explore") this.fadeThen(() => this.explorer?.back());
         break;
+      case "hotspot": {
+        if (this.mode !== "tour") break;
+        if (cmd.id === "party") {
+          // ↑ ↑ ↓ ↓ ← → ← → B A
+          this.rgbIndex = this.rgbModes.indexOf("rainbow");
+          this.computer.setRgb("rainbow");
+          if (!this.lampOn) {
+            this.lampOn = true;
+            this.computer.setLamp(true);
+          }
+          this.duckT = 0;
+          this.plantT = 0;
+          "konami".split("").forEach((k, i) => window.setTimeout(() => this.computer.pressKey(k), i * 90));
+          this.say("Cheat code accepted. RGB: maximum.");
+          break;
+        }
+        const h = this.hotspots.find((x) => x.id === cmd.id);
+        if (h) this.activate(h);
+        break;
+      }
     }
   }
 
